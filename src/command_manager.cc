@@ -13,6 +13,7 @@
 #include "option_types.hh"
 #include "profile.hh"
 #include "ranges.hh"
+#include "ref_ptr.hh"
 #include "regex.hh"
 #include "register_manager.hh"
 #include "shell_manager.hh"
@@ -38,12 +39,13 @@ void CommandManager::register_command(String command_name,
                                       CommandHelper helper,
                                       CommandCompleter completer)
 {
-    m_commands[command_name] = { std::move(func),
+    m_commands[command_name] = RefPtr{new Command{
+                                 std::move(func),
                                  std::move(docstring),
                                  std::move(param_desc),
                                  flags,
                                  std::move(helper),
-                                 std::move(completer) };
+                                 std::move(completer) }};
 }
 
 void CommandManager::set_command_completer(StringView command_name, CommandCompleter completer)
@@ -52,7 +54,7 @@ void CommandManager::set_command_completer(StringView command_name, CommandCompl
     if (it == m_commands.end())
         throw runtime_error(format("no such command '{}'", command_name));
 
-    it->value.completer = std::move(completer);
+    it->value->completer = std::move(completer);
 }
 
 bool CommandManager::module_defined(StringView module_name) const
@@ -542,7 +544,8 @@ void CommandManager::execute_single_command(CommandParameters params,
         write_to_debug_buffer(format("command {} took {} us", params[0], duration.count()));
     }};
 
-    command_it->value.func({{params.begin()+1, params.end()}, command_it->value.param_desc},
+    RefPtr<Command> command = command_it->value;
+    command->func({{params.begin()+1, params.end()}, command->param_desc},
                            context, shell_context);
 }
 
@@ -616,10 +619,10 @@ Optional<CommandInfo> CommandManager::command_info(const Context& context, Strin
 
     CommandInfo res;
     res.name = cmd->key;
-    if (not cmd->value.docstring.empty())
-        res.info += cmd->value.docstring + "\n";
+    if (not cmd->value->docstring.empty())
+        res.info += cmd->value->docstring + "\n";
 
-    if (cmd->value.helper)
+    if (cmd->value->helper)
     {
         Vector<String> params;
         for (auto it = tokens.begin() + 1; it != tokens.end(); ++it)
@@ -629,7 +632,7 @@ Optional<CommandInfo> CommandManager::command_info(const Context& context, Strin
                 it->type == Token::Type::Expand)
                 params.push_back(it->content);
         }
-        String helpstr = cmd->value.helper(context, params);
+        String helpstr = cmd->value->helper(context, params);
         if (not helpstr.empty())
             res.info += format("{}\n", helpstr);
     }
@@ -640,7 +643,7 @@ Optional<CommandInfo> CommandManager::command_info(const Context& context, Strin
     if (not aliases.empty())
         res.info += format("Aliases:{}\n", aliases);
 
-    auto& switches = cmd->value.param_desc.switches;
+    auto& switches = cmd->value->param_desc.switches;
     if (not switches.empty())
         res.info += format("Switches:\n{}", indent(generate_switches_doc(switches)));
 
@@ -650,7 +653,7 @@ Optional<CommandInfo> CommandManager::command_info(const Context& context, Strin
 Completions CommandManager::complete_command_name(const Context& context, StringView query) const
 {
     auto commands = m_commands
-            | filter([](const CommandMap::Item& cmd) { return not (cmd.value.flags & CommandFlags::Hidden); })
+            | filter([](const CommandMap::Item& cmd) { return not (cmd.value->flags & CommandFlags::Hidden); })
             | transform(&CommandMap::Item::key);
 
     auto aliases = context.aliases().flatten_aliases()
@@ -819,7 +822,7 @@ Completions CommandManager::Completer::operator()(
         if (command_it == commands.end())
             return Completions{};
 
-        auto& command = command_it->value;
+        auto& command = *command_it->value;
         if (command_name != m_last_complete_command)
         {
             m_last_complete_command = command_name.str();
@@ -886,7 +889,7 @@ Completions CommandManager::NestedCompleter::operator()(
         m_last_complete_command = command_name.str();
         auto it = commands.find(resolve_alias(context, command_name));
         if (it != commands.end())
-            m_command_completer = it->value.completer;
+            m_command_completer = it->value->completer;
     }
 
     return m_command_completer

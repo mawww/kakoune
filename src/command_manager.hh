@@ -3,6 +3,7 @@
 
 #include "completion.hh"
 #include "array_view.hh"
+#include "ref_ptr.hh"
 #include "shell_manager.hh"
 #include "parameters_parser.hh"
 #include "string.hh"
@@ -135,8 +136,13 @@ public:
     };
 
 private:
-    struct Command
+    struct Command : RefCountable
     {
+        Command(CommandFunc&& func, String&& docstring, ParameterDesc&& param_desc,
+                CommandFlags flags, CommandHelper&& helper, CommandCompleter&& completer)
+           : func{std::move(func)}, docstring{std::move(docstring)}, param_desc{std::move(param_desc)},
+             flags(flags), helper{std::move(helper)}, completer{std::move(completer)} {}
+
         CommandFunc func;
         String docstring;
         ParameterDesc param_desc;
@@ -144,7 +150,7 @@ private:
         CommandHelper helper;
         CommandCompleter completer;
     };
-    using CommandMap = HashMap<String, Command, MemoryDomain::Commands>;
+    using CommandMap = HashMap<String, RefPtr<Command>, MemoryDomain::Commands>;
     CommandMap m_commands;
     int m_command_depth = 0;
 
