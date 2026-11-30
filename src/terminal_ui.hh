@@ -34,7 +34,8 @@ public:
               DisplayCoord cursor_pos,
               const Face& default_face,
               const Face& padding_face,
-              ColumnCount widget_columns) override;
+              ColumnCount widget_columns,
+              Viewport viewport) override;
 
     void draw_status(const DisplayLine& prompt,
                      const DisplayLine& content,
