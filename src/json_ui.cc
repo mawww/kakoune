@@ -79,6 +79,12 @@ String to_json(ColumnCount column)
     return format("{}", column);
 }
 
+String to_json(Viewport viewport)
+{
+    return format(R"(\{ "first_line": {}, "line_count": {}, "buffer_line_count": {} })",
+                  viewport.first_line, viewport.line_count, viewport.buffer_line_count);
+}
+
 String to_json(DisplayCoord coord)
 {
     return format(R"(\{ "line": {}, "column": {} })", coord.line, coord.column);
@@ -154,10 +160,10 @@ JsonUI::JsonUI()
 
 void JsonUI::draw(const DisplayBuffer& display_buffer, DisplayCoord cursor_pos,
                   const Face& default_face, const Face& padding_face,
-                  ColumnCount widget_columns)
+                  ColumnCount widget_columns, Viewport viewport)
 {
     rpc_call("draw", display_buffer.lines(), cursor_pos, default_face, padding_face,
-             widget_columns);
+             widget_columns, viewport);
 }
 
 void JsonUI::draw_status(const DisplayLine& prompt,

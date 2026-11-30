@@ -174,6 +174,13 @@ class FaceRegistry;
 DisplayLine parse_display_line(StringView line, const FaceRegistry& faces, const HashMap<String, DisplayLine>& builtins = {});
 DisplayLineList parse_display_line_list(StringView content, const FaceRegistry& faces, const HashMap<String, DisplayLine>& builtins = {});
 
+struct Viewport
+{
+    LineCount first_line{};
+    LineCount line_count{};
+    LineCount buffer_line_count{};
+};
+
 class DisplayBuffer : public UseMemoryDomain<MemoryDomain::Display>
 {
 public:
