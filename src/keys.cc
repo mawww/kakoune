@@ -123,7 +123,8 @@ KeyList parse_keys(StringView str)
 
         StringView full_desc{it.base(), end_it.base()+1};
         StringView desc{it.base()+1, end_it.base()};
-        for (auto dash = find(desc, '-'); dash != desc.end(); dash = find(desc, '-'))
+        // A dash after a colon is part of a mouse key, as in scroll:-3:5.10
+        for (auto dash = find(desc, '-'); dash < find(desc, ':'); dash = find(desc, '-'))
         {
             if (dash != desc.begin() + 1)
                 throw key_parse_error(format("unable to parse modifier in '{}'",
@@ -154,6 +155,26 @@ KeyList parse_keys(StringView str)
                 result.emplace_back(modifier, Key::F1 + (val - 1));
             else
                 throw key_parse_error(format("only F1 through F12 are supported, not '{}'", desc));
+        }
+        else if (prefix_match(desc, "mouse:") or prefix_match(desc, "scroll:"))
+        {
+            auto colon = find(desc.rbegin(), desc.rend(), ':').base();
+            auto dot = find(StringView{colon, desc.end()}, '.');
+            if (dot == desc.end())
+                throw key_parse_error(format("expected <line>.<column> in '{}'", full_desc));
+            const auto coord = encode_coord({str_to_int({colon, dot}) - 1, str_to_int({dot+1, desc.end()}) - 1});
+
+            const StringView name{desc.begin(), colon - 1};
+            if (name == "mouse:move")
+                result.emplace_back(modifier | Key::Modifiers::MousePos, coord);
+            else if (prefix_match(name, "mouse:press:"))
+                result.emplace_back(modifier | Key::Modifiers::MousePress | Key::to_modifier(str_to_button(name.substr(12_byte))), coord);
+            else if (prefix_match(name, "mouse:release:"))
+                result.emplace_back(modifier | Key::Modifiers::MouseRelease | Key::to_modifier(str_to_button(name.substr(14_byte))), coord);
+            else if (prefix_match(name, "scroll:"))
+                result.emplace_back(modifier | Key::Modifiers::Scroll | (Key::Modifiers)(str_to_int(name.substr(7_byte)) << 16), coord);
+            else
+                throw key_parse_error("unable to parse " + full_desc);
         }
         else
             throw key_parse_error("unable to parse " +
@@ -236,6 +257,10 @@ UnitTest test_keys{[]()
          ctrl('\\'),
          ctrl(']'),
          ctrl('_'),
+         {Key::Modifiers::MousePress | Key::to_modifier(Key::MouseButton::Left), encode_coord({4, 9})},
+         ctrl({Key::Modifiers::MouseRelease | Key::to_modifier(Key::MouseButton::Right), encode_coord({0, 0})}),
+         shift({Key::Modifiers::MousePos, encode_coord({2, 3})}),
+         {Key::Modifiers::Scroll | (Key::Modifiers)(-3 << 16), encode_coord({4, 9})},
     };
     String keys_as_str;
     for (auto& key : keys)
@@ -254,6 +279,8 @@ UnitTest test_keys{[]()
     kak_assert(parse_keys("<s-up>") == KeyList{ shift({Key::Up}) });
     kak_assert(parse_keys("<s-tab>") == KeyList{ shift({Key::Tab}) });
     kak_assert(parse_keys("\n") == KeyList{ Key::Return });
+    kak_assert(parse_keys("<mouse:press:left:5.10>") ==
+               KeyList{ {Key::Modifiers::MousePress | Key::to_modifier(Key::MouseButton::Left), encode_coord({4, 9})} });
 
     kak_assert(to_string(shift({Key::Tab})) == "<s-tab>");
 
@@ -266,6 +293,8 @@ UnitTest test_keys{[]()
     kak_expect_throw(key_parse_error, parse_keys("<f99>"));
     kak_expect_throw(key_parse_error, parse_keys("<backtab>"));
     kak_expect_throw(key_parse_error, parse_keys("<invalidkey>"));
+    kak_expect_throw(key_parse_error, parse_keys("<mouse:press:left:5>"));
+    kak_expect_throw(runtime_error, parse_keys("<mouse:press:foo:1.1>"));
 }};
 
 }
