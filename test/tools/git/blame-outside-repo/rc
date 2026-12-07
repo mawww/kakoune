@@ -1,0 +1,23 @@
+declare-option str jumpclient
+source "%val{runtime}/rc/filetype/diff.kak"
+source "%val{runtime}/rc/tools/git.kak"
+
+declare-option str fifo
+
+define-command run %{
+    try %{
+        nop %sh{ ( sleep 1s; echo "kill!" | kak -p "$kak_session"; echo fail > fifo ) >/dev/null 2>&1 </dev/null & }
+        set-option global fifo %sh{ echo "$PWD/fifo" }
+        git init
+        git add
+        git commit --message 'initial commit'
+        change-directory /
+        hook -once buffer BufSetOption git_blame=.+ %{
+            echo -to-file %opt{fifo} done
+        }
+        git blame
+    } catch %{
+        echo -to-file %opt{fifo} fail
+        kill! 1
+    }
+}

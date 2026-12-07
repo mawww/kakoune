@@ -316,6 +316,7 @@ define-command -params 1.. \
                 printf %s\\n "$error"
                 exit
             fi
+            cd_bufdir # The check above ran in a subshell.
             set -- "$@" --contents - -- "${kak_buffile}" # use stdin to work around git bug
             blame_stdin=$(mktemp "${TMPDIR:-/tmp}"/kak-git.XXXXXX)
             echo >${kak_command_fifo} "

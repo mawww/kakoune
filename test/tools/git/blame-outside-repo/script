@@ -1,0 +1,3 @@
+cat <&4 >/dev/null &
+mkfifo fifo 2>/dev/null
+assert_eq "$(cat fifo)" "done"
