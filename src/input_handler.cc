@@ -1615,6 +1615,7 @@ void InputHandler::repeat_last_insert()
 
     ScopedSetBool disable_hooks(context().hooks_disabled(),
                                 m_last_insert.disable_hooks);
+    ScopedSetBool disable_keymaps(context().keymaps_disabled());
     m_last_insert.repeating = true;
     OnScopeEnd stop_repeating = [&] { m_last_insert.repeating = false; };
 
