@@ -38,8 +38,10 @@ String::Data& String::Data::operator=(const Data& other)
 
     const size_t new_size = other.size();
     reserve<false>(new_size);
-    memcpy(data(), other.data(), new_size+1);
+    memcpy(data(), other.data(), new_size);
     set_size(new_size);
+    if (is_long() or new_size != Short::capacity) // in this case, remaining_size is the null terminator
+        data()[new_size] = 0;
 
     return *this;
 }
@@ -193,6 +195,25 @@ UnitTest test_data{[]{
         kak_assert(data.size() == 0);
         kak_assert(not data.is_long());
         kak_assert(data.capacity() == (sizeof(char *) == 8? 23: 11));
+    }
+    { // Copy assignment from a non null terminated NoCopy source.
+        char buf[32];
+        memset(buf, 'x', 32);
+        const size_t short_capacity = sizeof(char *) == 8? 23: 11;
+        buf[short_capacity] = '\xe2';
+
+        Data data("a", 1);
+        Data short_src(String::NoCopy{}, buf, short_capacity);
+        data = short_src;
+        kak_assert(not data.is_long());
+        kak_assert(data.size() == short_capacity);
+        kak_assert(data.data()[short_capacity] == 0);
+
+        Data long_data(buf, 1, 32);
+        Data long_src(String::NoCopy{}, buf, 30);
+        long_data = long_src;
+        kak_assert(long_data.size() == 30);
+        kak_assert(long_data.data()[30] == 0);
     }
 }};
 
