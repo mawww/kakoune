@@ -63,8 +63,9 @@ define-command -hidden -params ..3 man-impl %{ evaluate-commands %sh{
 
 define-command -params ..1 \
     -shell-script-candidates %{
-        if [ "$(uname -s)" = "Darwin" ]; then
-	        MANPATH="${MANPATH}":"$(manpath)"
+        if command -v manpath >/dev/null; then
+            # if MANPATH already exists, manpath will print a warning and use the value
+            MANPATH="$(manpath 2>/dev/null)"
         fi
         find /usr/share/man/ $(printf %s "${MANPATH}" |
             sed 's/:/ /g') -name '*.[1-9]*' |
