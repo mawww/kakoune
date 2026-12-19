@@ -68,7 +68,8 @@ define-command -params ..1 \
         fi
         find /usr/share/man/ $(printf %s "${MANPATH}" |
             sed 's/:/ /g') -name '*.[1-9]*' |
-            sed 's,^.*/\(.*\)\.\([1-9][a-zA-Z]*\).*$,\1(\2),'
+            sed 's,^.*/\(.*\)\.\([1-9][a-zA-Z]*\).*$,\1(\2),' |
+            awk '!x[$0]++' # remove duplicates
     } \
     -docstring %{
         man [<page>]: manpage viewer wrapper
