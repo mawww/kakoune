@@ -584,37 +584,37 @@ BufferRange apply_diff(Buffer& buffer, BufferCoord pos, ArrayView<StringView> li
                                [](ByteCount l, StringView s) { return l + s.length(); });
     };
 
-    bool tried_to_erase_final_newline = false;
+    bool have_spurious_newline = false;
     for_each_diff(lines_before.begin(), (int)lines_before.size(),
                   lines_after.begin(), (int)lines_after.size(),
                   [&, posA = 0, posB = 0](DiffOp op, int len) mutable {
         switch (op)
         {
         case DiffOp::Keep:
-            kak_assert(not tried_to_erase_final_newline);
+            kak_assert(not have_spurious_newline);
             pos = buffer.advance(pos, byte_count(lines_before, posA, len));
             posA += len;
             posB += len;
             break;
         case DiffOp::Add:
             if (buffer.is_end(pos))
-                tried_to_erase_final_newline = false;
+                have_spurious_newline = false;
             pos = buffer.insert(pos, {lines_after[posB].begin(),
                                       lines_after[posB + len - 1].end()}).end;
             posB += len;
             break;
         case DiffOp::Remove:
         {
-            kak_assert(not tried_to_erase_final_newline);
+            kak_assert(not have_spurious_newline);
             BufferCoord end = buffer.advance(pos, byte_count(lines_before, posA, len));
-            tried_to_erase_final_newline |= buffer.is_end(end);
+            have_spurious_newline |= buffer.is_end(end) and (pos.column != 0 or pos == BufferCoord{0,0});
             pos = buffer.erase(pos, end);
             posA += len;
             break;
         }
         }
     });
-    if (tried_to_erase_final_newline)
+    if (have_spurious_newline)
     {
         first = std::min(first, buffer.back_coord());
         pos = buffer.erase(buffer.back_coord(), buffer.end_coord());
@@ -655,7 +655,7 @@ UnitTest test_apply_diff{[] {
     validate(
         /*line=*/2,
         "",
-        BufferRange{{1, 5}, {1, 5}},
+        BufferRange{{2, 0}, {2, 0}},
         {
             Change{Change::Erase, {2, 0}, {3, 0}},
         }
