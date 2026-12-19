@@ -1,0 +1,10 @@
+define-command trigger-reallocation-of-command-array %{
+    define-command c1 %{}
+    define-command c2 %{}
+    define-command c3 %{}
+    define-command c4 %{}
+    define-command c5 %{}
+    define-command c6 %{}
+    define-command c7 %{}
+}
+trigger-reallocation-of-command-array
