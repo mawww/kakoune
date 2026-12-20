@@ -1,0 +1,8 @@
+ui_out -until '{ "jsonrpc": "2.0", "method": "refresh", "params": [true] }'
+ui_in '{ "jsonrpc": "2.0", "method": "keys", "params": [ "Q" ] }'
+ui_in '{ "jsonrpc": "2.0", "method": "mouse_press", "params": [ "left", 1, 1 ] }'
+ui_in '{ "jsonrpc": "2.0", "method": "mouse_release", "params": [ "left", 1, 1 ] }'
+ui_in '{ "jsonrpc": "2.0", "method": "keys", "params": [ "Qgg" ] }'
+ui_out -until '{ "jsonrpc": "2.0", "method": "refresh", "params": [false] }'
+ui_in '{ "jsonrpc": "2.0", "method": "keys", "params": [ "q" ] }'
+ui_out -until '{ "jsonrpc": "2.0", "method": "refresh", "params": [false] }'
