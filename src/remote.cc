@@ -401,7 +401,8 @@ public:
               DisplayCoord cursor_pos,
               const Face& default_face,
               const Face& padding_face,
-              ColumnCount widget_columns) override;
+              ColumnCount widget_columns,
+              Viewport viewport) override;
 
     void draw_status(const DisplayLine& prompt,
                      const DisplayLine& content,
@@ -568,9 +569,10 @@ void RemoteUI::draw(const DisplayBuffer& display_buffer,
                     DisplayCoord cursor_pos,
                     const Face& default_face,
                     const Face& padding_face,
-                    ColumnCount widget_columns)
+                    ColumnCount widget_columns,
+                    Viewport viewport)
 {
-    send_message(MessageType::Draw, display_buffer, cursor_pos, default_face, padding_face, widget_columns);
+    send_message(MessageType::Draw, display_buffer, cursor_pos, default_face, padding_face, widget_columns, viewport);
 }
 
 void RemoteUI::draw_status(const DisplayLine& prompt,

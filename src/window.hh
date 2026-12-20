@@ -51,6 +51,7 @@ public:
     void run_resize_hook_ifn();
 
     const DisplaySetup& last_display_setup() const { return m_last_display_setup; }
+    const Viewport& last_viewport() const { return m_last_viewport; }
 
 private:
     Window(const Window&) = delete;
@@ -72,6 +73,7 @@ private:
     Highlighters m_builtin_highlighters;
     bool m_resize_hook_pending = false;
     DisplaySetup m_last_display_setup;
+    Viewport m_last_viewport;
 
     struct Setup
     {
