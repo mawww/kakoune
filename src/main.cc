@@ -257,6 +257,11 @@ const EnvVarDesc builtin_env_vars[] = { {
         { auto cursor = context.selections().main().cursor();
           return {to_string(context.buffer().distance({0,0}, cursor))}; }
     }, {
+        "cursor_char_offset", false,
+        [](StringView name, const Context& context) -> Vector<String>
+        { auto cursor = context.selections().main().cursor();
+          return {to_string(char_length(context.buffer(), {0,0}, cursor))}; }
+    }, {
         "recording_register", false,
         [](StringView name, const Context& context) -> Vector<String>
         { const char reg = context.client().input_handler().recording_reg();
