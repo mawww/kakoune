@@ -6,7 +6,7 @@ declare-option str fifo
 
 define-command run %{
     try %{
-        nop %sh{ ( sleep 1s; echo "kill!" | kak -p "$kak_session"; echo fail > fifo ) >/dev/null 2>&1 </dev/null & }
+        nop %sh{ ( sleep 1s; echo "kill!" | kak -p "$kak_session"; echo fail > fifo ) >/dev/null 2>&1 </dev/null & echo $! >watchdog }
         declare-option str testdir %sh{ echo "$PWD" }
         set-option global fifo "%opt{testdir}/fifo"
         git init
@@ -15,6 +15,7 @@ define-command run %{
         change-directory /
         hook -once buffer BufSetOption git_blame=.+ %{
             change-directory %opt{testdir}
+            nop %sh{ kill "$(cat watchdog)" }
             echo -to-file %opt{fifo} done
         }
         git blame

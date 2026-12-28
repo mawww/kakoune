@@ -4,7 +4,7 @@ source "%val{runtime}/rc/tools/git.kak"
 
 define-command run %{
     try %{
-        nop %sh{ ( sleep 1s; echo "kill!" | kak -p "$kak_session"; echo fail > fifo ) >/dev/null 2>&1 </dev/null & }
+        nop %sh{ ( sleep 1s; echo "kill!" | kak -p "$kak_session"; echo fail > fifo ) >/dev/null 2>&1 </dev/null & echo $! >watchdog }
         git init
         git add
         git commit --message 'initial commit'
@@ -23,6 +23,7 @@ define-command run %{
                     execute-keys -client client0 x
                     # Wait for a redraw before reporting completion.
                     hook -once buffer NormalIdle .* %{
+                        nop %sh{ kill "$(cat watchdog)" }
                         echo -to-file fifo done
                     }
                 }
