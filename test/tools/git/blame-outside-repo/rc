@@ -7,12 +7,14 @@ declare-option str fifo
 define-command run %{
     try %{
         nop %sh{ ( sleep 1s; echo "kill!" | kak -p "$kak_session"; echo fail > fifo ) >/dev/null 2>&1 </dev/null & }
-        set-option global fifo %sh{ echo "$PWD/fifo" }
+        declare-option str testdir %sh{ echo "$PWD" }
+        set-option global fifo "%opt{testdir}/fifo"
         git init
         git add
         git commit --message 'initial commit'
         change-directory /
         hook -once buffer BufSetOption git_blame=.+ %{
+            change-directory %opt{testdir}
             echo -to-file %opt{fifo} done
         }
         git blame
