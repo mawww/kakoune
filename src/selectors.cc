@@ -348,7 +348,7 @@ find_surrounding(const Container& container, Iterator pos,
             first = (flags & ObjectFlags::Inner) ? res->second : res->first;
             if (flags & ObjectFlags::ToEnd) // ensure we find the matching end
             {
-                last = empty(*res) ? std::next(res->second) : res->second;
+                last = empty(*res) and res->second != container.end() ? std::next(res->second) : res->second;
                 level = 0;
             }
         }
