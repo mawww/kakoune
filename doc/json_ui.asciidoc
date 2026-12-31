@@ -20,14 +20,18 @@ Here are the data structures used:
 * Atom { Face face; String contents; }
 * Line : Array of Atom
 * Coord { int line; int column }
+* Viewport { int first_line; int line_count; int buffer_line_count }
 
 Here are the requests that can be written by the json ui on stdout:
 
-* draw(Array<Line> lines, Coord cursor_pos, Face default_face, Face padding_face, int widget_columns)
+* draw(Array<Line> lines, Coord cursor_pos, Face default_face, Face padding_face, int widget_columns,
+       Viewport viewport)
   padding_face is the face of the padding characters '~' in the
   terminal UI.
   cursor_pos is the main cursor coordinates
   widget_columns is the number of columns at the start of each line used by flag-lines highlighters.
+  viewport is the part of the buffer displayed: its first line and number of lines,
+  and the buffer's total number of lines.
 * draw_status(Line prompt, Line content, int cursor_pos, Line mode_line, Face default_face,
               String style)
   cursor_pos is the location of the cursor in the content, the UI is expected to trim

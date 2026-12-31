@@ -13,6 +13,7 @@ class DisplayBuffer;
 class DisplayLine;
 using DisplayLineList = Vector<DisplayLine, MemoryDomain::Display>;
 struct DisplayCoord;
+struct Viewport;
 struct Face;
 struct Key;
 
@@ -69,7 +70,8 @@ public:
                       DisplayCoord cursor_pos,
                       const Face& default_face,
                       const Face& padding_face,
-                      ColumnCount widget_columns) = 0;
+                      ColumnCount widget_columns,
+                      Viewport viewport) = 0;
 
     virtual void draw_status(const DisplayLine& prompt,
                              const DisplayLine& content,

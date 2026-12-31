@@ -192,6 +192,8 @@ const DisplayBuffer& Window::update_display_buffer(const Context& context)
     m_last_setup = build_setup(context);
     m_last_display_setup = setup;
 
+    m_last_viewport = {setup.first_line, lines.back().range().begin.line - setup.first_line + 1, buffer().line_count()};
+
     return m_display_buffer;
 }
 
