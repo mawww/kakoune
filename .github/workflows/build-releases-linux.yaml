@@ -18,6 +18,7 @@ jobs:
         run: apk add --no-cache binutils bzip2 g++ git make tar
       - name: Build
         run: |
+          echo "${{ github.event.release.tag_name }}" | sed 's/^v//' > .version
           mkdir -p kakoune-${{ github.event.release.tag_name }}-linux/
           make -j$(nproc) PREFIX=$(pwd)/kakoune-${{ github.event.release.tag_name }}-linux static=yes install-strip
           tar cvjf kakoune-${{ github.event.release.tag_name }}-linux.tar.bz2 kakoune-${{ github.event.release.tag_name }}-linux/
