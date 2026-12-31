@@ -51,6 +51,7 @@ public:
     void run_resize_hook_ifn();
 
     const DisplaySetup& last_display_setup() const { return m_last_display_setup; }
+    LineCount last_visible_line_count() const { return m_last_visible_line_count; }
 
 private:
     Window(const Window&) = delete;
@@ -72,6 +73,7 @@ private:
     Highlighters m_builtin_highlighters;
     bool m_resize_hook_pending = false;
     DisplaySetup m_last_display_setup;
+    LineCount m_last_visible_line_count = 0;
 
     struct Setup
     {

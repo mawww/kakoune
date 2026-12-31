@@ -192,6 +192,10 @@ const DisplayBuffer& Window::update_display_buffer(const Context& context)
     m_last_setup = build_setup(context);
     m_last_display_setup = setup;
 
+    // Wrapped lines take more than one row, so fewer buffer lines fit
+    m_last_visible_line_count = lines.empty() ? m_dimensions.line :
+        m_dimensions.line - lines.size() + lines.back().range().begin.line - setup.first_line + 1;
+
     return m_display_buffer;
 }
 
