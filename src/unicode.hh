@@ -59,6 +59,14 @@ inline bool is_blank(Codepoint c) noexcept
            is_horizontal_blank(c) ;
 }
 
+inline bool is_no_break(Codepoint c) noexcept
+{
+    // Characters considered whitespace but also NO-BREAK by ECMA Regex Spec
+    // <https://262.ecma-international.org/11.0/#sec-white-space>
+    return c == U'\u00A0' or
+           c == U'\uFEFF';
+}
+
 inline bool is_basic_alpha(Codepoint c) noexcept
 {
     return (c >= 'a' and c <= 'z') or (c >= 'A' and c <= 'Z');
@@ -85,7 +93,7 @@ inline bool is_word(Codepoint c, ConstArrayView<Codepoint> extra_word_chars = {'
 template<>
 inline bool is_word<WORD>(Codepoint c, ConstArrayView<Codepoint>) noexcept
 {
-    return not is_blank(c);
+    return (not is_blank(c)) or is_no_break(c);
 }
 
 inline bool is_punctuation(Codepoint c, ConstArrayView<Codepoint> extra_word_chars = {'_'}) noexcept
