@@ -267,6 +267,11 @@ The following expansions are supported (with required context _in italics_):
     _in window scope_ +
     offset of the main cursor from the beginning of the buffer (in bytes)
 
+*%val{cursor_char_offset}*::
+    _in window scope_ +
+    offset of the main cursor from the beginning of the buffer (in Unicode
+    codepoints)
+
 *%val{cursor_char_column}*::
     _in window scope_ +
     1-based offset from the start of the line to the cursor position in
